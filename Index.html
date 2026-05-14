@@ -1,0 +1,2659 @@
+{\rtf1\ansi\ansicpg1252\cocoartf2513
+\cocoatextscaling0\cocoaplatform0{\fonttbl\f0\fswiss\fcharset0 Helvetica;\f1\fnil\fcharset0 AppleColorEmoji;\f2\fnil\fcharset128 HiraginoSans-W3;
+\f3\fnil\fcharset0 LucidaGrande;}
+{\colortbl;\red255\green255\blue255;}
+{\*\expandedcolortbl;;}
+\paperw11900\paperh16840\margl1440\margr1440\vieww10800\viewh8400\viewkind0
+\pard\tx566\tx1133\tx1700\tx2267\tx2834\tx3401\tx3968\tx4535\tx5102\tx5669\tx6236\tx6803\pardirnatural\partightenfactor0
+
+\f0\fs24 \cf0 <!DOCTYPE html>\
+<html lang="es">\
+<head>\
+    <meta charset="UTF-8">\
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">\
+    <meta name="apple-mobile-web-app-capable" content="yes">\
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">\
+    <title>Reparto Express</title>\
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />\
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>\
+    <style>\
+        @import url('https://fontsource.roboto.400.css');\
+        @import url('https://fontsource.roboto.500.css');\
+        @import url('https://fontsource.roboto.700.css');\
+\
+        * \{\
+            margin: 0;\
+            padding: 0;\
+            box-sizing: border-box;\
+            -webkit-tap-highlight-color: transparent;\
+        \}\
+\
+        :root \{\
+            --primary: #007AFF;\
+            --primary-dark: #0056CC;\
+            --secondary: #34C759;\
+            --danger: #FF3B30;\
+            --warning: #FF9500;\
+            --bg: #F2F2F7;\
+            --card: #FFFFFF;\
+            --text: #1C1C1E;\
+            --text-secondary: #8E8E93;\
+            --border: #E5E5EA;\
+            --safe-top: env(safe-area-inset-top, 20px);\
+            --safe-bottom: env(safe-area-inset-bottom, 0px);\
+        \}\
+\
+        body \{\
+            font-family: 'Roboto', -apple-system, BlinkMacSystemFont, sans-serif;\
+            background: var(--bg);\
+            color: var(--text);\
+            overflow: hidden;\
+            height: 100vh;\
+            height: 100dvh;\
+            position: fixed;\
+            width: 100%;\
+        \}\
+\
+        /* Status Bar */\
+        .status-bar \{\
+            height: var(--safe-top);\
+            background: var(--primary);\
+            position: relative;\
+            z-index: 100;\
+        \}\
+\
+        /* Header */\
+        .header \{\
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));\
+            padding: 12px 20px;\
+            display: flex;\
+            align-items: center;\
+            justify-content: space-between;\
+            position: relative;\
+            z-index: 50;\
+            min-height: 56px;\
+        \}\
+\
+        .header-title \{\
+            color: white;\
+            font-size: 20px;\
+            font-weight: 700;\
+            display: flex;\
+            align-items: center;\
+            gap: 10px;\
+        \}\
+\
+        .header-title img \{\
+            width: 32px;\
+            height: 32px;\
+            border-radius: 8px;\
+        \}\
+\
+        .header-actions \{\
+            display: flex;\
+            gap: 12px;\
+        \}\
+\
+        .header-btn \{\
+            background: rgba(255,255,255,0.2);\
+            border: none;\
+            color: white;\
+            width: 36px;\
+            height: 36px;\
+            border-radius: 50%;\
+            display: flex;\
+            align-items: center;\
+            justify-content: center;\
+            cursor: pointer;\
+            font-size: 18px;\
+            transition: all 0.2s;\
+        \}\
+\
+        .header-btn:active \{\
+            background: rgba(255,255,255,0.4);\
+            transform: scale(0.9);\
+        \}\
+\
+        /* GPS Status */\
+        .gps-status \{\
+            background: var(--secondary);\
+            color: white;\
+            padding: 6px 16px;\
+            font-size: 12px;\
+            font-weight: 500;\
+            text-align: center;\
+            display: flex;\
+            align-items: center;\
+            justify-content: center;\
+            gap: 6px;\
+            position: relative;\
+            z-index: 50;\
+        \}\
+\
+        .gps-status.offline \{\
+            background: var(--danger);\
+        \}\
+\
+        .gps-dot \{\
+            width: 8px;\
+            height: 8px;\
+            background: white;\
+            border-radius: 50%;\
+            animation: pulse 1.5s infinite;\
+        \}\
+\
+        @keyframes pulse \{\
+            0%, 100% \{ opacity: 1; transform: scale(1); \}\
+            50% \{ opacity: 0.5; transform: scale(0.8); \}\
+        \}\
+\
+        /* Tab Bar */\
+        .tab-bar \{\
+            position: fixed;\
+            bottom: 0;\
+            left: 0;\
+            right: 0;\
+            background: rgba(255,255,255,0.95);\
+            backdrop-filter: blur(20px);\
+            -webkit-backdrop-filter: blur(20px);\
+            border-top: 0.5px solid var(--border);\
+            display: flex;\
+            justify-content: space-around;\
+            padding-bottom: var(--safe-bottom);\
+            z-index: 100;\
+            padding-top: 4px;\
+        \}\
+\
+        .tab-item \{\
+            display: flex;\
+            flex-direction: column;\
+            align-items: center;\
+            padding: 6px 12px;\
+            cursor: pointer;\
+            border: none;\
+            background: none;\
+            color: var(--text-secondary);\
+            font-size: 10px;\
+            font-weight: 500;\
+            transition: all 0.2s;\
+            min-width: 60px;\
+        \}\
+\
+        .tab-item.active \{\
+            color: var(--primary);\
+        \}\
+\
+        .tab-item:active \{\
+            transform: scale(0.9);\
+        \}\
+\
+        .tab-icon \{\
+            font-size: 22px;\
+            margin-bottom: 2px;\
+            line-height: 1;\
+        \}\
+\
+        /* Content Area */\
+        .content-area \{\
+            height: calc(100vh - var(--safe-top) - 56px - 32px - 48px - var(--safe-bottom));\
+            height: calc(100dvh - var(--safe-top) - 56px - 32px - 48px - var(--safe-bottom));\
+            overflow-y: auto;\
+            -webkit-overflow-scrolling: touch;\
+        \}\
+\
+        .tab-content \{\
+            display: none;\
+            padding: 16px;\
+            padding-bottom: 20px;\
+            animation: fadeIn 0.3s ease;\
+        \}\
+\
+        .tab-content.active \{\
+            display: block;\
+        \}\
+\
+        @keyframes fadeIn \{\
+            from \{ opacity: 0; transform: translateY(10px); \}\
+            to \{ opacity: 1; transform: translateY(0); \}\
+        \}\
+\
+        /* Cards */\
+        .card \{\
+            background: var(--card);\
+            border-radius: 16px;\
+            padding: 16px;\
+            margin-bottom: 12px;\
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);\
+        \}\
+\
+        .card-title \{\
+            font-size: 17px;\
+            font-weight: 700;\
+            margin-bottom: 12px;\
+            display: flex;\
+            align-items: center;\
+            gap: 8px;\
+        \}\
+\
+        /* Stats Grid */\
+        .stats-grid \{\
+            display: grid;\
+            grid-template-columns: 1fr 1fr;\
+            gap: 12px;\
+            margin-bottom: 16px;\
+        \}\
+\
+        .stat-card \{\
+            background: var(--card);\
+            border-radius: 16px;\
+            padding: 16px;\
+            text-align: center;\
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);\
+        \}\
+\
+        .stat-icon \{\
+            font-size: 28px;\
+            margin-bottom: 8px;\
+        \}\
+\
+        .stat-value \{\
+            font-size: 28px;\
+            font-weight: 700;\
+            color: var(--primary);\
+        \}\
+\
+        .stat-label \{\
+            font-size: 12px;\
+            color: var(--text-secondary);\
+            margin-top: 4px;\
+        \}\
+\
+        /* Forms */\
+        .form-group \{\
+            margin-bottom: 14px;\
+        \}\
+\
+        .form-label \{\
+            display: block;\
+            font-size: 13px;\
+            font-weight: 500;\
+            color: var(--text-secondary);\
+            margin-bottom: 6px;\
+        \}\
+\
+        .form-input \{\
+            width: 100%;\
+            padding: 12px 16px;\
+            border: 1.5px solid var(--border);\
+            border-radius: 12px;\
+            font-size: 16px;\
+            font-family: inherit;\
+            background: var(--bg);\
+            color: var(--text);\
+            transition: all 0.2s;\
+            -webkit-appearance: none;\
+        \}\
+\
+        .form-input:focus \{\
+            outline: none;\
+            border-color: var(--primary);\
+            background: white;\
+            box-shadow: 0 0 0 3px rgba(0,122,255,0.15);\
+        \}\
+\
+        textarea.form-input \{\
+            resize: vertical;\
+            min-height: 80px;\
+        \}\
+\
+        /* Buttons */\
+        .btn \{\
+            display: inline-flex;\
+            align-items: center;\
+            justify-content: center;\
+            gap: 8px;\
+            padding: 14px 24px;\
+            border: none;\
+            border-radius: 12px;\
+            font-size: 16px;\
+            font-weight: 600;\
+            font-family: inherit;\
+            cursor: pointer;\
+            transition: all 0.2s;\
+            width: 100%;\
+        \}\
+\
+        .btn:active \{\
+            transform: scale(0.97);\
+        \}\
+\
+        .btn-primary \{\
+            background: var(--primary);\
+            color: white;\
+        \}\
+\
+        .btn-success \{\
+            background: var(--secondary);\
+            color: white;\
+        \}\
+\
+        .btn-danger \{\
+            background: var(--danger);\
+            color: white;\
+        \}\
+\
+        .btn-outline \{\
+            background: transparent;\
+            color: var(--primary);\
+            border: 1.5px solid var(--primary);\
+        \}\
+\
+        .btn-sm \{\
+            padding: 8px 16px;\
+            font-size: 14px;\
+            width: auto;\
+        \}\
+\
+        .btn-row \{\
+            display: flex;\
+            gap: 8px;\
+        \}\
+\
+        .btn-row .btn \{\
+            flex: 1;\
+        \}\
+\
+        /* GPS Button */\
+        .gps-btn \{\
+            background: linear-gradient(135deg, #34C759, #30B350);\
+            color: white;\
+            border: none;\
+            padding: 12px 16px;\
+            border-radius: 12px;\
+            font-size: 14px;\
+            font-weight: 600;\
+            cursor: pointer;\
+            display: flex;\
+            align-items: center;\
+            justify-content: center;\
+            gap: 8px;\
+            width: 100%;\
+            margin-bottom: 14px;\
+            transition: all 0.2s;\
+        \}\
+\
+        .gps-btn:active \{\
+            transform: scale(0.97);\
+        \}\
+\
+        .gps-btn.loading \{\
+            opacity: 0.7;\
+        \}\
+\
+        .gps-coords \{\
+            background: var(--bg);\
+            border-radius: 10px;\
+            padding: 10px 14px;\
+            font-size: 13px;\
+            color: var(--text-secondary);\
+            margin-bottom: 14px;\
+            display: none;\
+        \}\
+\
+        .gps-coords.visible \{\
+            display: block;\
+        \}\
+\
+        /* List Items */\
+        .list-item \{\
+            background: var(--card);\
+            border-radius: 14px;\
+            padding: 14px 16px;\
+            margin-bottom: 10px;\
+            display: flex;\
+            align-items: center;\
+            gap: 12px;\
+            box-shadow: 0 1px 3px rgba(0,0,0,0.06);\
+            cursor: pointer;\
+            transition: all 0.2s;\
+        \}\
+\
+        .list-item:active \{\
+            transform: scale(0.98);\
+            background: var(--bg);\
+        \}\
+\
+        .list-avatar \{\
+            width: 48px;\
+            height: 48px;\
+            border-radius: 50%;\
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));\
+            display: flex;\
+            align-items: center;\
+            justify-content: center;\
+            color: white;\
+            font-size: 20px;\
+            font-weight: 700;\
+            flex-shrink: 0;\
+        \}\
+\
+        .list-avatar.green \{\
+            background: linear-gradient(135deg, var(--secondary), #2DA84B);\
+        \}\
+\
+        .list-avatar.orange \{\
+            background: linear-gradient(135deg, var(--warning), #E68600);\
+        \}\
+\
+        .list-info \{\
+            flex: 1;\
+            min-width: 0;\
+        \}\
+\
+        .list-name \{\
+            font-size: 16px;\
+            font-weight: 600;\
+            white-space: nowrap;\
+            overflow: hidden;\
+            text-overflow: ellipsis;\
+        \}\
+\
+        .list-detail \{\
+            font-size: 13px;\
+            color: var(--text-secondary);\
+            margin-top: 2px;\
+            white-space: nowrap;\
+            overflow: hidden;\
+            text-overflow: ellipsis;\
+        \}\
+\
+        .list-arrow \{\
+            color: var(--text-secondary);\
+            font-size: 18px;\
+            flex-shrink: 0;\
+        \}\
+\
+        .list-badge \{\
+            background: var(--primary);\
+            color: white;\
+            font-size: 11px;\
+            font-weight: 600;\
+            padding: 4px 10px;\
+            border-radius: 20px;\
+            flex-shrink: 0;\
+        \}\
+\
+        /* Search Bar */\
+        .search-bar \{\
+            position: relative;\
+            margin-bottom: 16px;\
+        \}\
+\
+        .search-input \{\
+            width: 100%;\
+            padding: 12px 16px 12px 44px;\
+            border: none;\
+            border-radius: 12px;\
+            font-size: 16px;\
+            font-family: inherit;\
+            background: var(--card);\
+            color: var(--text);\
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);\
+            -webkit-appearance: none;\
+        \}\
+\
+        .search-input:focus \{\
+            outline: none;\
+            box-shadow: 0 0 0 2px var(--primary);\
+        \}\
+\
+        .search-icon \{\
+            position: absolute;\
+            left: 14px;\
+            top: 50%;\
+            transform: translateY(-50%);\
+            font-size: 18px;\
+            color: var(--text-secondary);\
+        \}\
+\
+        /* Map */\
+        .map-container \{\
+            width: 100%;\
+            height: calc(100vh - var(--safe-top) - 56px - 32px - 48px - var(--safe-bottom) - 32px);\
+            height: calc(100dvh - var(--safe-top) - 56px - 32px - 48px - var(--safe-bottom) - 32px);\
+            border-radius: 16px;\
+            overflow: hidden;\
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);\
+        \}\
+\
+        #map, #map2 \{\
+            width: 100%;\
+            height: 100%;\
+        \}\
+\
+        /* Calendar */\
+        .calendar-nav \{\
+            display: flex;\
+            align-items: center;\
+            justify-content: space-between;\
+            margin-bottom: 16px;\
+        \}\
+\
+        .calendar-month \{\
+            font-size: 18px;\
+            font-weight: 700;\
+        \}\
+\
+        .calendar-nav-btn \{\
+            background: var(--card);\
+            border: none;\
+            width: 40px;\
+            height: 40px;\
+            border-radius: 50%;\
+            font-size: 18px;\
+            cursor: pointer;\
+            display: flex;\
+            align-items: center;\
+            justify-content: center;\
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);\
+            transition: all 0.2s;\
+        \}\
+\
+        .calendar-nav-btn:active \{\
+            transform: scale(0.9);\
+        \}\
+\
+        .calendar-grid \{\
+            display: grid;\
+            grid-template-columns: repeat(7, 1fr);\
+            gap: 4px;\
+            margin-bottom: 16px;\
+        \}\
+\
+        .calendar-day-header \{\
+            text-align: center;\
+            font-size: 11px;\
+            font-weight: 600;\
+            color: var(--text-secondary);\
+            padding: 8px 0;\
+        \}\
+\
+        .calendar-day \{\
+            text-align: center;\
+            padding: 10px 4px;\
+            border-radius: 12px;\
+            font-size: 14px;\
+            cursor: pointer;\
+            transition: all 0.2s;\
+            position: relative;\
+        \}\
+\
+        .calendar-day:hover \{\
+            background: var(--bg);\
+        \}\
+\
+        .calendar-day.today \{\
+            background: var(--primary);\
+            color: white;\
+            font-weight: 700;\
+        \}\
+\
+        .calendar-day.selected \{\
+            background: var(--primary-dark);\
+            color: white;\
+            font-weight: 700;\
+        \}\
+\
+        .calendar-day.has-delivery::after \{\
+            content: '';\
+            position: absolute;\
+            bottom: 4px;\
+            left: 50%;\
+            transform: translateX(-50%);\
+            width: 6px;\
+            height: 6px;\
+            background: var(--secondary);\
+            border-radius: 50%;\
+        \}\
+\
+        .calendar-day.today.has-delivery::after \{\
+            background: white;\
+        \}\
+\
+        .calendar-day.other-month \{\
+            color: var(--border);\
+        \}\
+\
+        /* Delivery Calendar List */\
+        .delivery-date-header \{\
+            font-size: 13px;\
+            font-weight: 600;\
+            color: var(--text-secondary);\
+            text-transform: uppercase;\
+            letter-spacing: 0.5px;\
+            margin: 16px 0 8px;\
+            padding-left: 4px;\
+        \}\
+\
+        .delivery-item \{\
+            background: var(--card);\
+            border-radius: 14px;\
+            padding: 14px 16px;\
+            margin-bottom: 10px;\
+            box-shadow: 0 1px 3px rgba(0,0,0,0.06);\
+        \}\
+\
+        .delivery-header \{\
+            display: flex;\
+            justify-content: space-between;\
+            align-items: center;\
+            margin-bottom: 8px;\
+        \}\
+\
+        .delivery-client \{\
+            font-size: 16px;\
+            font-weight: 600;\
+        \}\
+\
+        .delivery-status \{\
+            padding: 4px 10px;\
+            border-radius: 20px;\
+            font-size: 11px;\
+            font-weight: 600;\
+        \}\
+\
+        .delivery-status.completed \{\
+            background: rgba(52,199,89,0.15);\
+            color: var(--secondary);\
+        \}\
+\
+        .delivery-status.pending \{\
+            background: rgba(255,149,0,0.15);\
+            color: var(--warning);\
+        \}\
+\
+        .delivery-address \{\
+            font-size: 13px;\
+            color: var(--text-secondary);\
+            margin-bottom: 6px;\
+            display: flex;\
+            align-items: center;\
+            gap: 6px;\
+        \}\
+\
+        .delivery-observations \{\
+            font-size: 13px;\
+            color: var(--text-secondary);\
+            font-style: italic;\
+            padding: 8px 12px;\
+            background: var(--bg);\
+            border-radius: 8px;\
+            margin-top: 8px;\
+        \}\
+\
+        .delivery-actions \{\
+            display: flex;\
+            gap: 8px;\
+            margin-top: 10px;\
+        \}\
+\
+        .delivery-actions .btn \{\
+            padding: 10px 14px;\
+            font-size: 13px;\
+        \}\
+\
+        /* Modal */\
+        .modal-overlay \{\
+            position: fixed;\
+            top: 0;\
+            left: 0;\
+            right: 0;\
+            bottom: 0;\
+            background: rgba(0,0,0,0.5);\
+            z-index: 200;\
+            display: none;\
+            align-items: flex-end;\
+            justify-content: center;\
+            animation: fadeIn 0.2s ease;\
+        \}\
+\
+        .modal-overlay.active \{\
+            display: flex;\
+        \}\
+\
+        .modal-content \{\
+            background: var(--card);\
+            border-radius: 20px 20px 0 0;\
+            width: 100%;\
+            max-height: 90vh;\
+            overflow-y: auto;\
+            padding: 20px;\
+            padding-bottom: calc(20px + var(--safe-bottom));\
+            animation: slideUp 0.3s ease;\
+        \}\
+\
+        @keyframes slideUp \{\
+            from \{ transform: translateY(100%); \}\
+            to \{ transform: translateY(0); \}\
+        \}\
+\
+        .modal-handle \{\
+            width: 40px;\
+            height: 4px;\
+            background: var(--border);\
+            border-radius: 2px;\
+            margin: 0 auto 16px;\
+        \}\
+\
+        .modal-title \{\
+            font-size: 20px;\
+            font-weight: 700;\
+            margin-bottom: 20px;\
+            text-align: center;\
+        \}\
+\
+        /* Client Detail */\
+        .client-detail-header \{\
+            text-align: center;\
+            margin-bottom: 24px;\
+        \}\
+\
+        .client-detail-avatar \{\
+            width: 80px;\
+            height: 80px;\
+            border-radius: 50%;\
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));\
+            display: flex;\
+            align-items: center;\
+            justify-content: center;\
+            color: white;\
+            font-size: 32px;\
+            font-weight: 700;\
+            margin: 0 auto 12px;\
+        \}\
+\
+        .client-detail-name \{\
+            font-size: 22px;\
+            font-weight: 700;\
+        \}\
+\
+        .client-detail-phone \{\
+            font-size: 15px;\
+            color: var(--primary);\
+            margin-top: 4px;\
+        \}\
+\
+        .client-detail-row \{\
+            display: flex;\
+            align-items: center;\
+            gap: 12px;\
+            padding: 12px 0;\
+            border-bottom: 0.5px solid var(--border);\
+        \}\
+\
+        .client-detail-row:last-child \{\
+            border-bottom: none;\
+        \}\
+\
+        .client-detail-icon \{\
+            font-size: 20px;\
+            width: 24px;\
+            text-align: center;\
+        \}\
+\
+        .client-detail-label \{\
+            font-size: 13px;\
+            color: var(--text-secondary);\
+        \}\
+\
+        .client-detail-value \{\
+            font-size: 15px;\
+            font-weight: 500;\
+        \}\
+\
+        /* Section Headers */\
+        .section-header \{\
+            display: flex;\
+            justify-content: space-between;\
+            align-items: center;\
+            margin-bottom: 12px;\
+        \}\
+\
+        .section-title \{\
+            font-size: 20px;\
+            font-weight: 700;\
+        \}\
+\
+        .section-action \{\
+            color: var(--primary);\
+            font-size: 14px;\
+            font-weight: 600;\
+            cursor: pointer;\
+            border: none;\
+            background: none;\
+        \}\
+\
+        /* Empty State */\
+        .empty-state \{\
+            text-align: center;\
+            padding: 40px 20px;\
+        \}\
+\
+        .empty-icon \{\
+            font-size: 48px;\
+            margin-bottom: 12px;\
+        \}\
+\
+        .empty-title \{\
+            font-size: 17px;\
+            font-weight: 600;\
+            margin-bottom: 6px;\
+        \}\
+\
+        .empty-text \{\
+            font-size: 14px;\
+            color: var(--text-secondary);\
+        \}\
+\
+        /* Toast */\
+        .toast \{\
+            position: fixed;\
+            top: calc(var(--safe-top) + 60px);\
+            left: 16px;\
+            right: 16px;\
+            background: var(--text);\
+            color: white;\
+            padding: 14px 20px;\
+            border-radius: 14px;\
+            font-size: 14px;\
+            font-weight: 500;\
+            z-index: 300;\
+            display: none;\
+            animation: slideDown 0.3s ease;\
+            text-align: center;\
+        \}\
+\
+        .toast.active \{\
+            display: block;\
+        \}\
+\
+        .toast.success \{\
+            background: var(--secondary);\
+        \}\
+\
+        .toast.error \{\
+            background: var(--danger);\
+        \}\
+\
+        @keyframes slideDown \{\
+            from \{ transform: translateY(-20px); opacity: 0; \}\
+            to \{ transform: translateY(0); opacity: 1; \}\
+        \}\
+\
+        /* Filter chips */\
+        .filter-chips \{\
+            display: flex;\
+            gap: 8px;\
+            margin-bottom: 16px;\
+            overflow-x: auto;\
+            -webkit-overflow-scrolling: touch;\
+            padding-bottom: 4px;\
+        \}\
+\
+        .filter-chip \{\
+            padding: 8px 16px;\
+            border-radius: 20px;\
+            font-size: 13px;\
+            font-weight: 600;\
+            border: 1.5px solid var(--border);\
+            background: var(--card);\
+            color: var(--text-secondary);\
+            cursor: pointer;\
+            white-space: nowrap;\
+            transition: all 0.2s;\
+        \}\
+\
+        .filter-chip.active \{\
+            background: var(--primary);\
+            color: white;\
+            border-color: var(--primary);\
+        \}\
+\
+        .filter-chip:active \{\
+            transform: scale(0.95);\
+        \}\
+\
+        /* Quick Actions */\
+        .quick-actions \{\
+            display: grid;\
+            grid-template-columns: repeat(2, 1fr);\
+            gap: 12px;\
+            margin-bottom: 16px;\
+        \}\
+\
+        .quick-action \{\
+            background: var(--card);\
+            border-radius: 16px;\
+            padding: 20px 16px;\
+            text-align: center;\
+            cursor: pointer;\
+            border: none;\
+            box-shadow: 0 1px 3px rgba(0,0,0,0.06);\
+            transition: all 0.2s;\
+        \}\
+\
+        .quick-action:active \{\
+            transform: scale(0.95);\
+        \}\
+\
+        .quick-action-icon \{\
+            font-size: 32px;\
+            margin-bottom: 8px;\
+        \}\
+\
+        .quick-action-label \{\
+            font-size: 13px;\
+            font-weight: 600;\
+            color: var(--text);\
+        \}\
+\
+        /* Nav to client */\
+        .nav-link \{\
+            color: var(--primary);\
+            text-decoration: none;\
+            font-weight: 600;\
+            font-size: 14px;\
+            display: inline-flex;\
+            align-items: center;\
+            gap: 4px;\
+        \}\
+\
+        /* Scrollbar */\
+        ::-webkit-scrollbar \{\
+            width: 0;\
+            height: 0;\
+        \}\
+\
+        /* Select */\
+        select.form-input \{\
+            -webkit-appearance: none;\
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%238E8E93' d='M6 8L1 3h10z'/%3E%3C/svg%3E");\
+            background-repeat: no-repeat;\
+            background-position: right 16px center;\
+            padding-right: 40px;\
+        \}\
+\
+        /* Leaflet custom */\
+        .custom-marker \{\
+            display: flex;\
+            align-items: center;\
+            justify-content: center;\
+            width: 36px;\
+            height: 36px;\
+            border-radius: 50%;\
+            background: var(--primary);\
+            color: white;\
+            font-size: 14px;\
+            font-weight: 700;\
+            border: 3px solid white;\
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);\
+        \}\
+\
+        .current-location-marker \{\
+            width: 20px;\
+            height: 20px;\
+            background: var(--primary);\
+            border: 4px solid white;\
+            border-radius: 50%;\
+            box-shadow: 0 0 0 2px var(--primary), 0 2px 8px rgba(0,0,0,0.3);\
+        \}\
+\
+        .leaflet-popup-content-wrapper \{\
+            border-radius: 14px !important;\
+        \}\
+\
+        .leaflet-popup-content \{\
+            font-family: 'Roboto', sans-serif !important;\
+            margin: 12px 16px !important;\
+        \}\
+\
+        .popup-name \{\
+            font-size: 15px;\
+            font-weight: 700;\
+            margin-bottom: 4px;\
+        \}\
+\
+        .popup-address \{\
+            font-size: 12px;\
+            color: var(--text-secondary);\
+            margin-bottom: 8px;\
+        \}\
+\
+        .popup-btn \{\
+            display: inline-flex;\
+            align-items: center;\
+            gap: 4px;\
+            background: var(--primary);\
+            color: white;\
+            border: none;\
+            padding: 6px 14px;\
+            border-radius: 8px;\
+            font-size: 12px;\
+            font-weight: 600;\
+            cursor: pointer;\
+        \}\
+\
+        /* Confirmation dialog */\
+        .confirm-overlay \{\
+            position: fixed;\
+            top: 0;\
+            left: 0;\
+            right: 0;\
+            bottom: 0;\
+            background: rgba(0,0,0,0.5);\
+            z-index: 250;\
+            display: none;\
+            align-items: center;\
+            justify-content: center;\
+        \}\
+\
+        .confirm-overlay.active \{\
+            display: flex;\
+        \}\
+\
+        .confirm-dialog \{\
+            background: var(--card);\
+            border-radius: 16px;\
+            padding: 24px;\
+            width: calc(100% - 60px);\
+            max-width: 320px;\
+            text-align: center;\
+        \}\
+\
+        .confirm-title \{\
+            font-size: 18px;\
+            font-weight: 700;\
+            margin-bottom: 8px;\
+        \}\
+\
+        .confirm-message \{\
+            font-size: 14px;\
+            color: var(--text-secondary);\
+            margin-bottom: 20px;\
+        \}\
+\
+        .confirm-buttons \{\
+            display: flex;\
+            gap: 10px;\
+        \}\
+\
+        .confirm-buttons .btn \{\
+            flex: 1;\
+        \}\
+\
+        /* Tab content padding adjustment for calendar map */\
+        .tab-content.full-map \{\
+            padding: 0;\
+        \}\
+\
+        .full-map .map-container \{\
+            border-radius: 0;\
+            height: calc(100vh - var(--safe-top) - 56px - 32px - 48px - var(--safe-bottom));\
+        \}\
+    </style>\
+</head>\
+<body>\
+\
+    <div class="status-bar"></div>\
+\
+    <div class="header">\
+        <div class="header-title">\
+            <img src="https://image.qwenlm.ai/public_source/30ca836e-4156-4024-b0e9-4ba238d2777c/176af9e3a-84f2-4a1f-b0a6-875128e1acdb.png" alt="App">\
+            Reparto Express\
+        </div>\
+        <div class="header-actions">\
+            <button class="header-btn" onclick="refreshData()" title="Actualizar">
+\f1 \uc0\u55357 \u56580 
+\f0 </button>\
+        </div>\
+    </div>\
+\
+    <div class="gps-status" id="gpsStatus">\
+        <div class="gps-dot"></div>\
+        <span id="gpsStatusText">Buscando ubicaci\'f3n GPS...</span>\
+    </div>\
+\
+    <div class="content-area">\
+        <!-- DASHBOARD -->\
+        <div class="tab-content active" id="tabDashboard">\
+            <div class="stats-grid">\
+                <div class="stat-card">\
+                    <div class="stat-icon">
+\f1 \uc0\u55357 \u56421 
+\f0 </div>\
+                    <div class="stat-value" id="statClients">0</div>\
+                    <div class="stat-label">Clientes</div>\
+                </div>\
+                <div class="stat-card">\
+                    <div class="stat-icon">
+\f1 \uc0\u55357 \u56550 
+\f0 </div>\
+                    <div class="stat-value" id="statDeliveries">0</div>\
+                    <div class="stat-label">Entregas Hoy</div>\
+                </div>\
+                <div class="stat-card">\
+                    <div class="stat-icon">
+\f1 \uc0\u9989 
+\f0 </div>\
+                    <div class="stat-value" id="statCompleted">0</div>\
+                    <div class="stat-label">Completadas</div>\
+                </div>\
+                <div class="stat-card">\
+                    <div class="stat-icon">
+\f1 \uc0\u9203 
+\f0 </div>\
+                    <div class="stat-value" id="statPending">0</div>\
+                    <div class="stat-label">Pendientes</div>\
+                </div>\
+            </div>\
+\
+            <div class="quick-actions">\
+                <button class="quick-action" onclick="openModal('modalNewClient')">\
+                    <div class="quick-action-icon">
+\f1 \uc0\u55357 \u56420 
+\f0 </div>\
+                    <div class="quick-action-label">Nuevo Cliente</div>\
+                </button>\
+                <button class="quick-action" onclick="openModal('modalNewDelivery')">\
+                    <div class="quick-action-icon">
+\f1 \uc0\u55357 \u56550 
+\f0 </div>\
+                    <div class="quick-action-label">Nueva Entrega</div>\
+                </button>\
+                <button class="quick-action" onclick="switchTab('calendar')">\
+                    <div class="quick-action-icon"></div>\
+                    <div class="quick-action-label">Calendario</div>\
+                </button>\
+                <button class="quick-action" onclick="switchTab('map')">\
+                    <div class="quick-action-icon">
+\f1 \uc0\u55357 \u56826 \u65039 
+\f0 </div>\
+                    <div class="quick-action-label">Mapa</div>\
+                </button>\
+            </div>\
+\
+            <div class="section-header">\
+                <div class="section-title">\'daltimas Entregas</div>\
+                <button class="section-action" onclick="switchTab('calendar')">Ver todo</button>\
+            </div>\
+            <div id="recentDeliveries"></div>\
+        </div>\
+\
+        <!-- CLIENTES -->\
+        <div class="tab-content" id="tabClients">\
+            <div class="search-bar">\
+                <span class="search-icon"></span>\
+                <input type="text" class="search-input" placeholder="Buscar cliente..." id="searchClients" oninput="filterClients()">\
+            </div>\
+            <div id="clientsList"></div>\
+        </div>\
+\
+        <!-- ENTREGAS -->\
+        <div class="tab-content" id="tabDeliveries">\
+            <div class="search-bar">\
+                <span class="search-icon">
+\f1 \uc0\u55357 \u56589 
+\f0 </span>\
+                <input type="text" class="search-input" placeholder="Buscar entrega..." id="searchDeliveries" oninput="filterDeliveries()">\
+            </div>\
+            <div class="filter-chips">\
+                <button class="filter-chip active" onclick="filterByStatus('all', this)">Todas</button>\
+                <button class="filter-chip" onclick="filterByStatus('completed', this)">Completadas</button>\
+                <button class="filter-chip" onclick="filterByStatus('pending', this)">Pendientes</button>\
+            </div>\
+            <div id="deliveriesList"></div>\
+        </div>\
+\
+        <!-- CALENDARIO -->\
+        <div class="tab-content" id="tabCalendar">\
+            <div class="calendar-nav">\
+                <button class="calendar-nav-btn" onclick="changeMonth(-1)">
+\f2 \uc0\u9664 
+\f0 </button>\
+                <div class="calendar-month" id="calendarMonth"></div>\
+                <button class="calendar-nav-btn" onclick="changeMonth(1)">
+\f3 \uc0\u9654 
+\f0 </button>\
+            </div>\
+            <div class="calendar-grid" id="calendarGrid"></div>\
+            <div id="calendarDeliveries"></div>\
+        </div>\
+\
+        <!-- MAPA -->\
+        <div class="tab-content full-map" id="tabMap">\
+            <div class="map-container">\
+                <div id="map"></div>\
+            </div>\
+        </div>\
+    </div>\
+\
+    <!-- TAB BAR -->\
+    <div class="tab-bar">\
+        <button class="tab-item active" onclick="switchTab('dashboard')">\
+            <span class="tab-icon">
+\f1 \uc0\u55357 \u56522 
+\f0 </span>\
+            <span>Inicio</span>\
+        </button>\
+        <button class="tab-item" onclick="switchTab('clients')">\
+            <span class="tab-icon">
+\f1 \uc0\u55357 \u56421 
+\f0 </span>\
+            <span>Clientes</span>\
+        </button>\
+        <button class="tab-item" onclick="switchTab('deliveries')">\
+            <span class="tab-icon">
+\f1 \uc0\u55357 \u56550 
+\f0 </span>\
+            <span>Entregas</span>\
+        </button>\
+        <button class="tab-item" onclick="switchTab('calendar')">\
+            <span class="tab-icon">
+\f1 \uc0\u55357 \u56517 
+\f0 </span>\
+            <span>Calendario</span>\
+        </button>\
+        <button class="tab-item" onclick="switchTab('map')">\
+            <span class="tab-icon">
+\f1 \uc0\u55357 \u56826 \u65039 
+\f0 </span>\
+            <span>Mapa</span>\
+        </button>\
+    </div>\
+\
+    <!-- MODAL: Nuevo Cliente -->\
+    <div class="modal-overlay" id="modalNewClient">\
+        <div class="modal-content">\
+            <div class="modal-handle"></div>\
+            <div class="modal-title">Nuevo Cliente</div>\
+            <form id="formNewClient" onsubmit="saveClient(event)">\
+                <div class="form-group">\
+                    <label class="form-label">Nombre</label>\
+                    <input type="text" class="form-input" id="clientNombre" required placeholder="Nombre del cliente">\
+                </div>\
+                <div class="form-group">\
+                    <label class="form-label">Apellidos</label>\
+                    <input type="text" class="form-input" id="clientApellidos" required placeholder="Apellidos del cliente">\
+                </div>\
+                <div class="form-group">\
+                    <label class="form-label">Tel\'e9fono</label>\
+                    <input type="tel" class="form-input" id="clientTelefono" required placeholder="+34 600 000 000">\
+                </div>\
+                <div class="form-group">\
+                    <label class="form-label">Direcci\'f3n</label>\
+                    <input type="text" class="form-input" id="clientDireccion" required placeholder="Direcci\'f3n completa">\
+                </div>\
+                <div class="form-group">\
+                    <label class="form-label">Ciudad / Localidad</label>\
+                    <input type="text" class="form-input" id="clientCiudad" placeholder="Ciudad">\
+                </div>\
+                <div class="form-group">\
+                    <label class="form-label">Observaciones</label>\
+                    <textarea class="form-input" id="clientObservaciones" placeholder="Notas sobre el cliente o direcci\'f3n..."></textarea>\
+                </div>\
+\
+                <button type="button" class="gps-btn" onclick="getClientGPS()" id="btnGetClientGPS">\
+                    
+\f1 \uc0\u55357 \u56525 
+\f0  Obtener ubicaci\'f3n GPS\
+                </button>\
+                <div class="gps-coords" id="clientGPSCoords"></div>\
+\
+                <input type="hidden" id="clientLat" value="">\
+                <input type="hidden" id="clientLng" value="">\
+\
+                <div class="btn-row">\
+                    <button type="button" class="btn btn-outline" onclick="closeModal('modalNewClient')">Cancelar</button>\
+                    <button type="submit" class="btn btn-primary">
+\f1 \uc0\u55357 \u56510 
+\f0  Guardar</button>\
+                </div>\
+            </form>\
+        </div>\
+    </div>\
+\
+    <!-- MODAL: Nueva Entrega -->\
+    <div class="modal-overlay" id="modalNewDelivery">\
+        <div class="modal-content">\
+            <div class="modal-handle"></div>\
+            <div class="modal-title">Nueva Entrega</div>\
+            <form id="formNewDelivery" onsubmit="saveDelivery(event)">\
+                <div class="form-group">\
+                    <label class="form-label">Cliente</label>\
+                    <select class="form-input" id="deliveryCliente" required>\
+                        <option value="">Seleccionar cliente...</option>\
+                    </select>\
+                </div>\
+                <div class="form-group">\
+                    <label class="form-label">Direcci\'f3n de entrega</label>\
+                    <input type="text" class="form-input" id="deliveryDireccion" required placeholder="Direcci\'f3n de entrega">\
+                </div>\
+                <div class="form-group">\
+                    <label class="form-label">Descripci\'f3n del paquete</label>\
+                    <input type="text" class="form-input" id="deliveryDescripcion" placeholder="Ej: Paquete mediano, fr\'e1gil">\
+                </div>\
+                <div class="form-group">\
+                    <label class="form-label">Observaciones</label>\
+                    <textarea class="form-input" id="deliveryObservaciones" placeholder="Instrucciones especiales..."></textarea>\
+                </div>\
+                <div class="form-group">\
+                    <label class="form-label">Estado</label>\
+                    <select class="form-input" id="deliveryEstado">\
+                        <option value="pending"> Pendiente</option>\
+                        <option value="completed">
+\f1 \uc0\u9989 
+\f0  Completada</option>\
+                    </select>\
+                </div>\
+\
+                <button type="button" class="gps-btn" onclick="getDeliveryGPS()" id="btnGetDeliveryGPS">\
+                     Obtener ubicaci\'f3n GPS de entrega\
+                </button>\
+                <div class="gps-coords" id="deliveryGPSCoords"></div>\
+\
+                <input type="hidden" id="deliveryLat" value="">\
+                <input type="hidden" id="deliveryLng" value="">\
+\
+                <div class="btn-row">\
+                    <button type="button" class="btn btn-outline" onclick="closeModal('modalNewDelivery')">Cancelar</button>\
+                    <button type="submit" class="btn btn-success">
+\f1 \uc0\u9989 
+\f0  Registrar Entrega</button>\
+                </div>\
+            </form>\
+        </div>\
+    </div>\
+\
+    <!-- MODAL: Detalle Cliente -->\
+    <div class="modal-overlay" id="modalClientDetail">\
+        <div class="modal-content">\
+            <div class="modal-handle"></div>\
+            <div id="clientDetailContent"></div>\
+        </div>\
+    </div>\
+\
+    <!-- Toast -->\
+    <div class="toast" id="toast"></div>\
+\
+    <!-- Confirm Dialog -->\
+    <div class="confirm-overlay" id="confirmDialog">\
+        <div class="confirm-dialog">\
+            <div class="confirm-title" id="confirmTitle">\'bfEst\'e1s seguro?</div>\
+            <div class="confirm-message" id="confirmMessage"></div>\
+            <div class="confirm-buttons">\
+                <button class="btn btn-outline" onclick="closeConfirm()">Cancelar</button>\
+                <button class="btn btn-danger" id="confirmBtn" onclick="">Eliminar</button>\
+            </div>\
+        </div>\
+    </div>\
+\
+    <script>\
+        // ==================== DATABASE ====================\
+        const DB_NAME = 'RepartoExpressDB';\
+        const DB_VERSION = 3;\
+        let db;\
+\
+        function initDB() \{\
+            return new Promise((resolve, reject) => \{\
+                const request = indexedDB.open(DB_NAME, DB_VERSION);\
+\
+                request.onerror = () => reject(request.error);\
+                request.onsuccess = () => \{\
+                    db = request.result;\
+                    resolve(db);\
+                \};\
+\
+                request.onupgradeneeded = (e) => \{\
+                    const database = e.target.result;\
+\
+                    if (!database.objectStoreNames.contains('clientes')) \{\
+                        const clientStore = database.createObjectStore('clientes', \{ keyPath: 'id', autoIncrement: true \});\
+                        clientStore.createIndex('nombre', 'nombre', \{ unique: false \});\
+                        clientStore.createIndex('telefono', 'telefono', \{ unique: false \});\
+                        clientStore.createIndex('ciudad', 'ciudad', \{ unique: false \});\
+                    \}\
+\
+                    if (!database.objectStoreNames.contains('entregas')) \{\
+                        const deliveryStore = database.createObjectStore('entregas', \{ keyPath: 'id', autoIncrement: true \});\
+                        deliveryStore.createIndex('clienteId', 'clienteId', \{ unique: false \});\
+                        deliveryStore.createIndex('fecha', 'fecha', \{ unique: false \});\
+                        deliveryStore.createIndex('estado', 'estado', \{ unique: false \});\
+                        deliveryStore.createIndex('fechaCliente', ['fecha', 'clienteId'], \{ unique: false \});\
+                    \}\
+                \};\
+            \});\
+        \}\
+\
+        // Clientes CRUD\
+        function addClient(client) \{\
+            return new Promise((resolve, reject) => \{\
+                const tx = db.transaction('clientes', 'readwrite');\
+                const store = tx.objectStore('clientes');\
+                client.fechaCreacion = new Date().toISOString();\
+                const request = store.add(client);\
+                request.onsuccess = () => resolve(request.result);\
+                request.onerror = () => reject(request.error);\
+            \});\
+        \}\
+\
+        function getAllClients() \{\
+            return new Promise((resolve, reject) => \{\
+                const tx = db.transaction('clientes', 'readonly');\
+                const store = tx.objectStore('clientes');\
+                const request = store.getAll();\
+                request.onsuccess = () => resolve(request.result);\
+                request.onerror = () => reject(request.error);\
+            \});\
+        \}\
+\
+        function getClient(id) \{\
+            return new Promise((resolve, reject) => \{\
+                const tx = db.transaction('clientes', 'readonly');\
+                const store = tx.objectStore('clientes');\
+                const request = store.get(id);\
+                request.onsuccess = () => resolve(request.result);\
+                request.onerror = () => reject(request.error);\
+            \});\
+        \}\
+\
+        function updateClient(client) \{\
+            return new Promise((resolve, reject) => \{\
+                const tx = db.transaction('clientes', 'readwrite');\
+                const store = tx.objectStore('clientes');\
+                const request = store.put(client);\
+                request.onsuccess = () => resolve(request.result);\
+                request.onerror = () => reject(request.error);\
+            \});\
+        \}\
+\
+        function deleteClient(id) \{\
+            return new Promise((resolve, reject) => \{\
+                const tx = db.transaction('clientes', 'readwrite');\
+                const store = tx.objectStore('clientes');\
+                const request = store.delete(id);\
+                request.onsuccess = () => resolve();\
+                request.onerror = () => reject(request.error);\
+            \});\
+        \}\
+\
+        // Entregas CRUD\
+        function addDelivery(delivery) \{\
+            return new Promise((resolve, reject) => \{\
+                const tx = db.transaction('entregas', 'readwrite');\
+                const store = tx.objectStore('entregas');\
+                delivery.fechaRegistro = new Date().toISOString();\
+                const request = store.add(delivery);\
+                request.onsuccess = () => resolve(request.result);\
+                request.onerror = () => reject(request.error);\
+            \});\
+        \}\
+\
+        function getAllDeliveries() \{\
+            return new Promise((resolve, reject) => \{\
+                const tx = db.transaction('entregas', 'readonly');\
+                const store = tx.objectStore('entregas');\
+                const request = store.getAll();\
+                request.onsuccess = () => resolve(request.result);\
+                request.onerror = () => reject(request.error);\
+            \});\
+        \}\
+\
+        function getDeliveriesByDate(dateStr) \{\
+            return new Promise((resolve, reject) => \{\
+                const tx = db.transaction('entregas', 'readonly');\
+                const store = tx.objectStore('entregas');\
+                const index = store.index('fecha');\
+                const request = index.getAll(dateStr);\
+                request.onsuccess = () => resolve(request.result);\
+                request.onerror = () => reject(request.error);\
+            \});\
+        \}\
+\
+        function getDelivery(id) \{\
+            return new Promise((resolve, reject) => \{\
+                const tx = db.transaction('entregas', 'readonly');\
+                const store = tx.objectStore('entregas');\
+                const request = store.get(id);\
+                request.onsuccess = () => resolve(request.result);\
+                request.onerror = () => reject(request.error);\
+            \});\
+        \}\
+\
+        function updateDelivery(delivery) \{\
+            return new Promise((resolve, reject) => \{\
+                const tx = db.transaction('entregas', 'readwrite');\
+                const store = tx.objectStore('entregas');\
+                const request = store.put(delivery);\
+                request.onsuccess = () => resolve(request.result);\
+                request.onerror = () => reject(request.error);\
+            \});\
+        \}\
+\
+        function deleteDelivery(id) \{\
+            return new Promise((resolve, reject) => \{\
+                const tx = db.transaction('entregas', 'readwrite');\
+                const store = tx.objectStore('entregas');\
+                const request = store.delete(id);\
+                request.onsuccess = () => resolve();\
+                request.onerror = () => reject(request.error);\
+            \});\
+        \}\
+\
+        function deleteClientAndDeliveries(id) \{\
+            return new Promise(async (resolve, reject) => \{\
+                try \{\
+                    const deliveries = await getAllDeliveries();\
+                    const toDelete = deliveries.filter(d => d.clienteId === id);\
+                    for (const d of toDelete) \{\
+                        await deleteDelivery(d.id);\
+                    \}\
+                    await deleteClient(id);\
+                    resolve();\
+                \} catch (e) \{\
+                    reject(e);\
+                \}\
+            \});\
+        \}\
+\
+        // ==================== GPS ====================\
+        let currentGPS = null;\
+        let watchId = null;\
+\
+        function startGPSWatch() \{\
+            if ('geolocation' in navigator) \{\
+                watchId = navigator.geolocation.watchPosition(\
+                    (pos) => \{\
+                        currentGPS = \{\
+                            lat: pos.coords.latitude,\
+                            lng: pos.coords.longitude,\
+                            accuracy: pos.coords.accuracy,\
+                            timestamp: pos.timestamp\
+                        \};\
+                        updateGPSStatus(true);\
+                    \},\
+                    (err) => \{\
+                        console.error('GPS Error:', err);\
+                        updateGPSStatus(false);\
+                    \},\
+                    \{ enableHighAccuracy: true, maximumAge: 10000, timeout: 15000 \}\
+                );\
+            \} else \{\
+                updateGPSStatus(false);\
+            \}\
+        \}\
+\
+        function updateGPSStatus(online) \{\
+            const el = document.getElementById('gpsStatus');\
+            const txt = document.getElementById('gpsStatusText');\
+            if (online && currentGPS) \{\
+                el.classList.remove('offline');\
+                txt.textContent = `GPS Activo \'b7 Precisi\'f3n: $\{Math.round(currentGPS.accuracy)\}m`;\
+            \} else \{\
+                el.classList.add('offline');\
+                txt.textContent = 'GPS No disponible';\
+            \}\
+        \}\
+\
+        function getCurrentGPS() \{\
+            return new Promise((resolve, reject) => \{\
+                if (currentGPS) \{\
+                    resolve(currentGPS);\
+                    return;\
+                \}\
+                if (!('geolocation' in navigator)) \{\
+                    reject(new Error('Geolocalizaci\'f3n no disponible'));\
+                    return;\
+                \}\
+                navigator.geolocation.getCurrentPosition(\
+                    (pos) => \{\
+                        currentGPS = \{\
+                            lat: pos.coords.latitude,\
+                            lng: pos.coords.longitude,\
+                            accuracy: pos.coords.accuracy\
+                        \};\
+                        updateGPSStatus(true);\
+                        resolve(currentGPS);\
+                    \},\
+                    (err) => \{\
+                        updateGPSStatus(false);\
+                        reject(err);\
+                    \},\
+                    \{ enableHighAccuracy: true, timeout: 20000 \}\
+                );\
+            \});\
+        \}\
+\
+        async function getClientGPS() \{\
+            const btn = document.getElementById('btnGetClientGPS');\
+            btn.classList.add('loading');\
+            btn.textContent = '
+\f1 \uc0\u9203 
+\f0  Obteniendo ubicaci\'f3n...';\
+            try \{\
+                const gps = await getCurrentGPS();\
+                document.getElementById('clientLat').value = gps.lat;\
+                document.getElementById('clientLng').value = gps.lng;\
+                const coordsEl = document.getElementById('clientGPSCoords');\
+                coordsEl.textContent = ` Lat: $\{gps.lat.toFixed(6)\}, Lng: $\{gps.lng.toFixed(6)\} (\'b1$\{Math.round(gps.accuracy)\}m)`;\
+                coordsEl.classList.add('visible');\
+                showToast('Ubicaci\'f3n GPS obtenida correctamente', 'success');\
+            \} catch (e) \{\
+                showToast('Error al obtener GPS: ' + e.message, 'error');\
+            \}\
+            btn.classList.remove('loading');\
+            btn.textContent = '
+\f1 \uc0\u55357 \u56525 
+\f0  Obtener ubicaci\'f3n GPS';\
+        \}\
+\
+        async function getDeliveryGPS() \{\
+            const btn = document.getElementById('btnGetDeliveryGPS');\
+            btn.classList.add('loading');\
+            btn.textContent = '
+\f1 \uc0\u9203 
+\f0  Obteniendo ubicaci\'f3n...';\
+            try \{\
+                const gps = await getCurrentGPS();\
+                document.getElementById('deliveryLat').value = gps.lat;\
+                document.getElementById('deliveryLng').value = gps.lng;\
+                const coordsEl = document.getElementById('deliveryGPSCoords');\
+                coordsEl.textContent = `
+\f1 \uc0\u55357 \u56525 
+\f0  Lat: $\{gps.lat.toFixed(6)\}, Lng: $\{gps.lng.toFixed(6)\} (\'b1$\{Math.round(gps.accuracy)\}m)`;\
+                coordsEl.classList.add('visible');\
+                showToast('Ubicaci\'f3n GPS de entrega obtenida', 'success');\
+            \} catch (e) \{\
+                showToast('Error al obtener GPS: ' + e.message, 'error');\
+            \}\
+            btn.classList.remove('loading');\
+            btn.textContent = '
+\f1 \uc0\u55357 \u56525 
+\f0  Obtener ubicaci\'f3n GPS de entrega';\
+        \}\
+\
+        // ==================== UI ====================\
+        function switchTab(tab) \{\
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));\
+            document.querySelectorAll('.tab-item').forEach(el => el.classList.remove('active'));\
+\
+            const tabMap = \{\
+                'dashboard': 'tabDashboard',\
+                'clients': 'tabClients',\
+                'deliveries': 'tabDeliveries',\
+                'calendar': 'tabCalendar',\
+                'map': 'tabMap'\
+            \};\
+\
+            const tabIdx = \{\
+                'dashboard': 0,\
+                'clients': 1,\
+                'deliveries': 2,\
+                'calendar': 3,\
+                'map': 4\
+            \};\
+\
+            document.getElementById(tabMap[tab]).classList.add('active');\
+            document.querySelectorAll('.tab-item')[tabIdx[tab]].classList.add('active');\
+\
+            if (tab === 'map') \{\
+                setTimeout(() => \{\
+                    if (mainMap) mainMap.invalidateSize();\
+                    if (map2) map2.invalidateSize();\
+                \}, 100);\
+            \}\
+\
+            if (tab === 'calendar') \{\
+                renderCalendar();\
+            \}\
+        \}\
+\
+        function openModal(id) \{\
+            document.getElementById(id).classList.add('active');\
+            if (id === 'modalNewDelivery') \{\
+                populateClientSelect();\
+            \}\
+        \}\
+\
+        function closeModal(id) \{\
+            document.getElementById(id).classList.remove('active');\
+        \}\
+\
+        function showToast(msg, type = '') \{\
+            const toast = document.getElementById('toast');\
+            toast.textContent = msg;\
+            toast.className = 'toast active ' + type;\
+            setTimeout(() => \{ toast.classList.remove('active'); \}, 3000);\
+        \}\
+\
+        function showConfirm(title, message, onConfirm) \{\
+            document.getElementById('confirmTitle').textContent = title;\
+            document.getElementById('confirmMessage').textContent = message;\
+            document.getElementById('confirmBtn').onclick = () => \{\
+                closeConfirm();\
+                onConfirm();\
+            \};\
+            document.getElementById('confirmDialog').classList.add('active');\
+        \}\
+\
+        function closeConfirm() \{\
+            document.getElementById('confirmDialog').classList.remove('active');\
+        \}\
+\
+        function populateClientSelect() \{\
+            getAllClients().then(clients => \{\
+                const sel = document.getElementById('deliveryCliente');\
+                sel.innerHTML = '<option value="">Seleccionar cliente...</option>';\
+                clients.sort((a, b) => (a.nombre + ' ' + a.apellidos).localeCompare(b.nombre + ' ' + b.apellidos));\
+                clients.forEach(c => \{\
+                    sel.innerHTML += `<option value="$\{c.id\}">$\{c.nombre\} $\{c.apellidos\}</option>`;\
+                \});\
+            \});\
+        \}\
+\
+        // ==================== CLIENTES ====================\
+        async function saveClient(e) \{\
+            e.preventDefault();\
+            const client = \{\
+                nombre: document.getElementById('clientNombre').value.trim(),\
+                apellidos: document.getElementById('clientApellidos').value.trim(),\
+                telefono: document.getElementById('clientTelefono').value.trim(),\
+                direccion: document.getElementById('clientDireccion').value.trim(),\
+                ciudad: document.getElementById('clientCiudad').value.trim(),\
+                observaciones: document.getElementById('clientObservaciones').value.trim(),\
+                lat: parseFloat(document.getElementById('clientLat').value) || null,\
+                lng: parseFloat(document.getElementById('clientLng').value) || null\
+            \};\
+\
+            if (!client.nombre || !client.apellidos || !client.telefono || !client.direccion) \{\
+                showToast('Completa todos los campos obligatorios', 'error');\
+                return;\
+            \}\
+\
+            try \{\
+                await addClient(client);\
+                showToast('Cliente guardado correctamente 
+\f1 \uc0\u9989 
+\f0 ', 'success');\
+                document.getElementById('formNewClient').reset();\
+                document.getElementById('clientLat').value = '';\
+                document.getElementById('clientLng').value = '';\
+                document.getElementById('clientGPSCoords').classList.remove('visible');\
+                closeModal('modalNewClient');\
+                refreshAll();\
+            \} catch (err) \{\
+                showToast('Error al guardar: ' + err.message, 'error');\
+            \}\
+        \}\
+\
+        async function renderClients(filter = '') \{\
+            const clients = await getAllClients();\
+            const container = document.getElementById('clientsList');\
+\
+            if (clients.length === 0) \{\
+                container.innerHTML = `\
+                    <div class="empty-state">\
+                        <div class="empty-icon">
+\f1 \uc0\u55357 \u56421 
+\f0 </div>\
+                        <div class="empty-title">No hay clientes</div>\
+                        <div class="empty-text">A\'f1ade tu primer cliente para comenzar</div>\
+                    </div>\
+                `;\
+                return;\
+            \}\
+\
+            const filtered = filter\
+                ? clients.filter(c => \{\
+                    const search = filter.toLowerCase();\
+                    return (c.nombre + ' ' + c.apellidos).toLowerCase().includes(search) ||\
+                        c.telefono.includes(search) ||\
+                        (c.ciudad || '').toLowerCase().includes(search) ||\
+                        (c.direccion || '').toLowerCase().includes(search);\
+                \})\
+                : clients;\
+\
+            filtered.sort((a, b) => (a.nombre + ' ' + a.apellidos).localeCompare(b.nombre + ' ' + b.apellidos));\
+\
+            container.innerHTML = filtered.map(c => `\
+                <div class="list-item" onclick="showClientDetail($\{c.id\})">\
+                    <div class="list-avatar">$\{c.nombre.charAt(0)\}$\{c.apellidos.charAt(0)\}</div>\
+                    <div class="list-info">\
+                        <div class="list-name">$\{c.nombre\} $\{c.apellidos\}</div>\
+                        <div class="list-detail">
+\f1 \uc0\u55357 \u56542 
+\f0  $\{c.telefono\} \'b7 $\{c.ciudad || 'Sin ciudad'\}</div>\
+                    </div>\
+                    <span class="list-arrow">\'9b</span>\
+                </div>\
+            `).join('');\
+\
+            if (filter && filtered.length === 0) \{\
+                container.innerHTML = `\
+                    <div class="empty-state">\
+                        <div class="empty-icon">
+\f1 \uc0\u55357 \u56589 
+\f0 </div>\
+                        <div class="empty-title">Sin resultados</div>\
+                        <div class="empty-text">No se encontraron clientes con "$\{filter\}"</div>\
+                    </div>\
+                `;\
+            \}\
+        \}\
+\
+        function filterClients() \{\
+            const val = document.getElementById('searchClients').value;\
+            renderClients(val);\
+        \}\
+\
+        async function showClientDetail(id) \{\
+            const client = await getClient(id);\
+            if (!client) return;\
+\
+            const deliveries = await getAllDeliveries();\
+            const clientDeliveries = deliveries.filter(d => d.clienteId === id);\
+\
+            const content = document.getElementById('clientDetailContent');\
+            content.innerHTML = `\
+                <div class="client-detail-header">\
+                    <div class="client-detail-avatar">$\{client.nombre.charAt(0)\}$\{client.apellidos.charAt(0)\}</div>\
+                    <div class="client-detail-name">$\{client.nombre\} $\{client.apellidos\}</div>\
+                    <div class="client-detail-phone">$\{client.telefono\}</div>\
+                </div>\
+\
+                <div class="client-detail-row">\
+                    <span class="client-detail-icon">
+\f1 \uc0\u55357 \u56525 
+\f0 </span>\
+                    <div>\
+                        <div class="client-detail-label">Direcci\'f3n</div>\
+                        <div class="client-detail-value">$\{client.direccion\}$\{client.ciudad ? ', ' + client.ciudad : ''\}</div>\
+                    </div>\
+                </div>\
+\
+                <div class="client-detail-row">\
+                    <span class="client-detail-icon">
+\f1 \uc0\u55357 \u56541 
+\f0 </span>\
+                    <div>\
+                        <div class="client-detail-label">Observaciones</div>\
+                        <div class="client-detail-value">$\{client.observaciones || 'Sin observaciones'\}</div>\
+                    </div>\
+                </div>\
+\
+                $\{client.lat && client.lng ? `\
+                <div class="client-detail-row">\
+                    <span class="client-detail-icon"></span>\
+                    <div>\
+                        <div class="client-detail-label">Coordenadas GPS</div>\
+                        <div class="client-detail-value">$\{client.lat.toFixed(6)\}, $\{client.lng.toFixed(6)\}</div>\
+                    </div>\
+                </div>\
+                ` : ''\}\
+\
+                <div class="client-detail-row">\
+                    <span class="client-detail-icon"></span>\
+                    <div>\
+                        <div class="client-detail-label">Total Entregas</div>\
+                        <div class="client-detail-value">$\{clientDeliveries.length\} entregas registradas</div>\
+                    </div>\
+                </div>\
+\
+                <div style="display:flex; gap:8px; margin-top:20px; flex-wrap:wrap;">\
+                    <button class="btn btn-primary" onclick="navigateToClient($\{client.id\})" style="flex:1">\
+                       
+\f1  \uc0\u65039 
+\f0  Navegar a direcci\'f3n\
+                    </button>\
+                    <button class="btn btn-outline" onclick="editClient($\{client.id\})" style="flex:1">\
+                        
+\f1 \uc0\u9999 \u65039 
+\f0  Editar\
+                    </button>\
+                </div>\
+                <button class="btn btn-danger" onclick="confirmDeleteClient($\{client.id\})" style="margin-top:8px;">\
+                    
+\f1 \uc0\u55357 \u56785 \u65039 
+\f0  Eliminar cliente\
+                </button>\
+            `;\
+\
+            openModal('modalClientDetail');\
+        \}\
+\
+        function navigateToClient(id) \{\
+            getClient(id).then(client => \{\
+                if (!client) return;\
+                closeModal('modalClientDetail');\
+\
+                let url;\
+                if (client.lat && client.lng) \{\
+                    // Use Apple Maps on iOS, fallback to Google Maps\
+                    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);\
+                    if (isIOS) \{\
+                        url = `maps://?ll=$\{client.lat\},$\{client.lng\}&q=$\{encodeURIComponent(client.direccion + (client.ciudad ? ', ' + client.ciudad : ''))\}`;\
+                    \} else \{\
+                        url = `https://www.google.com/maps/dir/?api=1&destination=$\{client.lat\},$\{client.lng\}`;\
+                    \}\
+                \} else \{\
+                    const query = encodeURIComponent(client.direccion + (client.ciudad ? ', ' + client.ciudad : ''));\
+                    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);\
+                    if (isIOS) \{\
+                        url = `maps://?q=$\{query\}`;\
+                    \} else \{\
+                        url = `https://www.google.com/maps/search/?api=1&query=$\{query\}`;\
+                    \}\
+                \}\
+                window.open(url, '_blank');\
+            \});\
+        \}\
+\
+        async function editClient(id) \{\
+            const client = await getClient(id);\
+            if (!client) return;\
+\
+            closeModal('modalClientDetail');\
+\
+            document.getElementById('clientNombre').value = client.nombre;\
+            document.getElementById('clientApellidos').value = client.apellidos;\
+            document.getElementById('clientTelefono').value = client.telefono;\
+            document.getElementById('clientDireccion').value = client.direccion;\
+            document.getElementById('clientCiudad').value = client.ciudad || '';\
+            document.getElementById('clientObservaciones').value = client.observaciones || '';\
+            document.getElementById('clientLat').value = client.lat || '';\
+            document.getElementById('clientLng').value = client.lng || '';\
+\
+            if (client.lat && client.lng) \{\
+                const coordsEl = document.getElementById('clientGPSCoords');\
+                coordsEl.textContent = `
+\f1 \uc0\u55357 \u56525 
+\f0  Lat: $\{client.lat.toFixed(6)\}, Lng: $\{client.lng.toFixed(6)\}`;\
+                coordsEl.classList.add('visible');\
+            \}\
+\
+            // Remove old client and replace with updated\
+            const form = document.getElementById('formNewClient');\
+            form.onsubmit = async function(e) \{\
+                e.preventDefault();\
+                const updated = \{\
+                    id: client.id,\
+                    nombre: document.getElementById('clientNombre').value.trim(),\
+                    apellidos: document.getElementById('clientApellidos').value.trim(),\
+                    telefono: document.getElementById('clientTelefono').value.trim(),\
+                    direccion: document.getElementById('clientDireccion').value.trim(),\
+                    ciudad: document.getElementById('clientCiudad').value.trim(),\
+                    observaciones: document.getElementById('clientObservaciones').value.trim(),\
+                    lat: parseFloat(document.getElementById('clientLat').value) || null,\
+                    lng: parseFloat(document.getElementById('clientLng').value) || null,\
+                    fechaCreacion: client.fechaCreacion\
+                \};\
+\
+                try \{\
+                    await updateClient(updated);\
+                    showToast('Cliente actualizado 
+\f1 \uc0\u9989 
+\f0 ', 'success');\
+                    form.reset();\
+                    form.onsubmit = saveClient;\
+                    document.getElementById('clientLat').value = '';\
+                    document.getElementById('clientLng').value = '';\
+                    document.getElementById('clientGPSCoords').classList.remove('visible');\
+                    closeModal('modalNewClient');\
+                    refreshAll();\
+                \} catch (err) \{\
+                    showToast('Error al actualizar: ' + err.message, 'error');\
+                \}\
+            \};\
+\
+            openModal('modalNewClient');\
+            document.querySelector('#modalNewClient .modal-title').textContent = 'Editar Cliente';\
+        \}\
+\
+        function confirmDeleteClient(id) \{\
+            showConfirm('Eliminar cliente', '\'bfEst\'e1s seguro? Se eliminar\'e1n tambi\'e9n todas las entregas asociadas.', async () => \{\
+                try \{\
+                    await deleteClientAndDeliveries(id);\
+                    closeModal('modalClientDetail');\
+                    showToast('Cliente eliminado', 'success');\
+                    refreshAll();\
+                \} catch (err) \{\
+                    showToast('Error al eliminar: ' + err.message, 'error');\
+                \}\
+            \});\
+        \}\
+\
+        // ==================== ENTREGAS ====================\
+        async function saveDelivery(e) \{\
+            e.preventDefault();\
+            const delivery = \{\
+                clienteId: parseInt(document.getElementById('deliveryCliente').value),\
+                direccion: document.getElementById('deliveryDireccion').value.trim(),\
+                descripcion: document.getElementById('deliveryDescripcion').value.trim(),\
+                observaciones: document.getElementById('deliveryObservaciones').value.trim(),\
+                estado: document.getElementById('deliveryEstado').value,\
+                fecha: new Date().toISOString().split('T')[0],\
+                hora: new Date().toTimeString().split(' ')[0],\
+                lat: parseFloat(document.getElementById('deliveryLat').value) || null,\
+                lng: parseFloat(document.getElementById('deliveryLng').value) || null\
+            \};\
+\
+            if (!delivery.clienteId || !delivery.direccion) \{\
+                showToast('Completa todos los campos obligatorios', 'error');\
+                return;\
+            \}\
+\
+            try \{\
+                await addDelivery(delivery);\
+                showToast('Entrega registrada correctamente 
+\f1 \uc0\u9989 
+\f0 ', 'success');\
+                document.getElementById('formNewDelivery').reset();\
+                document.getElementById('deliveryLat').value = '';\
+                document.getElementById('deliveryLng').value = '';\
+                document.getElementById('deliveryGPSCoords').classList.remove('visible');\
+                closeModal('modalNewDelivery');\
+                document.querySelector('#modalNewDelivery .modal-title').textContent = 'Nueva Entrega';\
+                refreshAll();\
+            \} catch (err) \{\
+                showToast('Error al registrar: ' + err.message, 'error');\
+            \}\
+        \}\
+\
+        async function renderDeliveries(filter = '', statusFilter = 'all') \{\
+            const deliveries = await getAllDeliveries();\
+            const clients = await getAllClients();\
+            const container = document.getElementById('deliveriesList');\
+\
+            let filtered = deliveries.filter(d => \{\
+                const client = clients.find(c => c.id === d.clienteId);\
+                const clientName = client ? `$\{client.nombre\} $\{client.apellidos\}` : 'Desconocido';\
+                const matchSearch = !filter ||\
+                    clientName.toLowerCase().includes(filter.toLowerCase()) ||\
+                    (d.direccion || '').toLowerCase().includes(filter.toLowerCase()) ||\
+                    (d.descripcion || '').toLowerCase().includes(filter.toLowerCase());\
+                const matchStatus = statusFilter === 'all' || d.estado === statusFilter;\
+                return matchSearch && matchStatus;\
+            \});\
+\
+            filtered.sort((a, b) => \{\
+                const dateA = new Date(a.fecha + 'T' + (a.hora || '00:00:00'));\
+                const dateB = new Date(b.fecha + 'T' + (b.hora || '00:00:00'));\
+                return dateB - dateA;\
+            \});\
+\
+            if (filtered.length === 0) \{\
+                container.innerHTML = `\
+                    <div class="empty-state">\
+                        <div class="empty-icon">
+\f1 \uc0\u55357 \u56550 
+\f0 </div>\
+                        <div class="empty-title">No hay entregas</div>\
+                        <div class="empty-text">Registra tu primera entrega</div>\
+                    </div>\
+                `;\
+                return;\
+            \}\
+\
+            container.innerHTML = filtered.map(d => \{\
+                const client = clients.find(c => c.id === d.clienteId);\
+                const clientName = client ? `$\{client.nombre\} $\{client.apellidos\}` : 'Desconocido';\
+                const dateFormatted = formatDate(d.fecha);\
+\
+                return `\
+                    <div class="delivery-item">\
+                        <div class="delivery-header">\
+                            <div class="delivery-client">$\{clientName\}</div>\
+                            <span class="delivery-status $\{d.estado\}">$\{d.estado === 'completed' ? '
+\f1 \uc0\u9989 
+\f0  Completada' : '
+\f1 \uc0\u9203 
+\f0  Pendiente'\}</span>\
+                        </div>\
+                        <div class="delivery-address">
+\f1 \uc0\u55357 \u56525 
+\f0  $\{d.direccion\}</div>\
+                        $\{d.descripcion ? `<div style="font-size:13px;color:var(--text);margin-bottom:4px;">
+\f1 \uc0\u55357 \u56523 
+\f0  $\{d.descripcion\}</div>` : ''\}\
+                        <div style="font-size:12px;color:var(--text-secondary);">
+\f1 \uc0\u55357 \u56517 
+\f0  $\{dateFormatted\} \'b7 
+\f1 \uc0\u55357 \u56656 
+\f0  $\{d.hora || '--:--'\}</div>\
+                        $\{d.observaciones ? `<div class="delivery-observations">
+\f1 \uc0\u55357 \u56492 
+\f0  $\{d.observaciones\}</div>` : ''\}\
+                        <div class="delivery-actions">\
+                            <button class="btn btn-primary btn-sm" onclick="navigateToDelivery($\{d.id\})">
+\f1 \uc0\u55357 \u56826 \u65039 
+\f0  Navegar</button>\
+                            $\{d.estado === 'pending' ? `<button class="btn btn-success btn-sm" onclick="completeDelivery($\{d.id\})">
+\f1 \uc0\u9989 
+\f0  Completar</button>` : ''\}\
+                            <button class="btn btn-outline btn-sm" onclick="confirmDeleteDelivery($\{d.id\})">
+\f1 \uc0\u55357 \u56785 \u65039 
+\f0 </button>\
+                        </div>\
+                    </div>\
+                `;\
+            \}).join('');\
+        \}\
+\
+        function filterDeliveries() \{\
+            const val = document.getElementById('searchDeliveries').value;\
+            renderDeliveries(val);\
+        \}\
+\
+        let currentStatusFilter = 'all';\
+        function filterByStatus(status, btn) \{\
+            currentStatusFilter = status;\
+            document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));\
+            btn.classList.add('active');\
+            renderDeliveries(document.getElementById('searchDeliveries').value, status);\
+        \}\
+\
+        function navigateToDelivery(id) \{\
+            getDelivery(id).then(delivery => \{\
+                if (!delivery) return;\
+                let url;\
+                if (delivery.lat && delivery.lng) \{\
+                    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);\
+                    if (isIOS) \{\
+                        url = `maps://?ll=$\{delivery.lat\},$\{delivery.lng\}&q=$\{encodeURIComponent(delivery.direccion)\}`;\
+                    \} else \{\
+                        url = `https://www.google.com/maps/dir/?api=1&destination=$\{delivery.lat\},$\{delivery.lng\}`;\
+                    \}\
+                \} else \{\
+                    const query = encodeURIComponent(delivery.direccion);\
+                    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);\
+                    if (isIOS) \{\
+                        url = `maps://?q=$\{query\}`;\
+                    \} else \{\
+                        url = `https://www.google.com/maps/search/?api=1&query=$\{query\}`;\
+                    \}\
+                \}\
+                window.open(url, '_blank');\
+            \});\
+        \}\
+\
+        async function completeDelivery(id) \{\
+            try \{\
+                const delivery = await getDelivery(id);\
+                delivery.estado = 'completed';\
+                delivery.fechaCompletado = new Date().toISOString();\
+                await updateDelivery(delivery);\
+                showToast('Entrega marcada como completada 
+\f1 \uc0\u9989 
+\f0 ', 'success');\
+                refreshAll();\
+            \} catch (err) \{\
+                showToast('Error: ' + err.message, 'error');\
+            \}\
+        \}\
+\
+        function confirmDeleteDelivery(id) \{\
+            showConfirm('Eliminar entrega', '\'bfEst\'e1s seguro de eliminar esta entrega?', async () => \{\
+                try \{\
+                    await deleteDelivery(id);\
+                    showToast('Entrega eliminada', 'success');\
+                    refreshAll();\
+                \} catch (err) \{\
+                    showToast('Error: ' + err.message, 'error');\
+                \}\
+            \});\
+        \}\
+\
+        // ==================== CALENDARIO ====================\
+        let currentCalendarDate = new Date();\
+        let selectedCalendarDate = new Date().toISOString().split('T')[0];\
+\
+        function formatDate(dateStr) \{\
+            const d = new Date(dateStr + 'T00:00:00');\
+            const months = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];\
+            const days = ['Domingo', 'Lunes', 'Martes', 'Mi\'e9rcoles', 'Jueves', 'Viernes', 'S\'e1bado'];\
+            return `$\{days[d.getDay()]\} $\{d.getDate()\} $\{months[d.getMonth()]\} $\{d.getFullYear()\}`;\
+        \}\
+\
+        function renderCalendar() \{\
+            const months = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];\
+            document.getElementById('calendarMonth').textContent = `$\{months[currentCalendarDate.getMonth()]\} $\{currentCalendarDate.getFullYear()\}`;\
+\
+            const grid = document.getElementById('calendarGrid');\
+            const today = new Date().toISOString().split('T')[0];\
+\
+            const year = currentCalendarDate.getFullYear();\
+            const month = currentCalendarDate.getMonth();\
+\
+            const firstDay = new Date(year, month, 1);\
+            const lastDay = new Date(year, month + 1, 0);\
+            const startDay = firstDay.getDay();\
+\
+            const monthNames = ['Lun', 'Mar', 'Mi\'e9', 'Jue', 'Vie', 'S\'e1b', 'Dom'];\
+\
+            let html = monthNames.map(d => `<div class="calendar-day-header">$\{d\}</div>`).join('');\
+\
+            // Days from previous month\
+            const prevMonthLastDay = new Date(year, month, 0).getDate();\
+            const adjustedStart = startDay === 0 ? 6 : startDay - 1;\
+            for (let i = adjustedStart - 1; i >= 0; i--) \{\
+                html += `<div class="calendar-day other-month">$\{prevMonthLastDay - i\}</div>`;\
+            \}\
+\
+            // Current month days\
+            for (let day = 1; day <= lastDay.getDate(); day++) \{\
+                const dateStr = `$\{year\}-$\{String(month + 1).padStart(2, '0')\}-$\{String(day).padStart(2, '0')\}`;\
+                const isToday = dateStr === today;\
+                const isSelected = dateStr === selectedCalendarDate;\
+                html += `<div class="calendar-day $\{isToday ? 'today' : ''\} $\{isSelected ? 'selected' : ''\}" onclick="selectCalendarDate('$\{dateStr\}')" id="calDay_$\{dateStr\}">$\{day\}</div>`;\
+            \}\
+\
+            // Next month days\
+            const totalCells = adjustedStart + lastDay.getDate();\
+            const remaining = (7 - (totalCells % 7)) % 7;\
+            for (let i = 1; i <= remaining; i++) \{\
+                html += `<div class="calendar-day other-month">$\{i\}</div>`;\
+            \}\
+\
+            grid.innerHTML = html;\
+\
+            // Mark days with deliveries\
+            getAllDeliveries().then(deliveries => \{\
+                const datesWithDeliveries = [...new Set(deliveries.map(d => d.fecha))];\
+                datesWithDeliveries.forEach(dateStr => \{\
+                    const el = document.getElementById(`calDay_$\{dateStr\}`);\
+                    if (el) el.classList.add('has-delivery');\
+                \});\
+            \});\
+\
+            // Render deliveries for selected date\
+            renderCalendarDeliveries(selectedCalendarDate);\
+        \}\
+\
+        function changeMonth(delta) \{\
+            currentCalendarDate.setMonth(currentCalendarDate.getMonth() + delta);\
+            renderCalendar();\
+        \}\
+\
+        function selectCalendarDate(dateStr) \{\
+            selectedCalendarDate = dateStr;\
+            renderCalendar();\
+        \}\
+\
+        async function renderCalendarDeliveries(dateStr) \{\
+            const container = document.getElementById('calendarDeliveries');\
+            const deliveries = await getAllDeliveries();\
+            const clients = await getAllClients();\
+\
+            const dayDeliveries = deliveries.filter(d => d.fecha === dateStr);\
+\
+            if (dayDeliveries.length === 0) \{\
+                container.innerHTML = `\
+                    <div class="empty-state" style="padding:20px;">\
+                        <div class="empty-icon">
+\f1 \uc0\u55357 \u56517 
+\f0 </div>\
+                        <div class="empty-title">Sin entregas</div>\
+                        <div class="empty-text">No hay entregas para el $\{formatDate(dateStr)\}</div>\
+                    </div>\
+                `;\
+                return;\
+            \}\
+\
+            dayDeliveries.sort((a, b) => (a.hora || '').localeCompare(b.hora || ''));\
+\
+            let html = `<div class="delivery-date-header">$\{formatDate(dateStr)\} \'97 $\{dayDeliveries.length\} entrega$\{dayDeliveries.length > 1 ? 's' : ''\}</div>`;\
+\
+            html += dayDeliveries.map(d => \{\
+                const client = clients.find(c => c.id === d.clienteId);\
+                const clientName = client ? `$\{client.nombre\} $\{client.apellidos\}` : 'Desconocido';\
+\
+                return `\
+                    <div class="delivery-item">\
+                        <div class="delivery-header">\
+                            <div class="delivery-client">$\{clientName\}</div>\
+                            <span class="delivery-status $\{d.estado\}">$\{d.estado === 'completed' ? '
+\f1 \uc0\u9989 
+\f0  Completada' : '
+\f1 \uc0\u9203 
+\f0  Pendiente'\}</span>\
+                        </div>\
+                        <div class="delivery-address"> $\{d.direccion\}</div>\
+                        $\{d.descripcion ? `<div style="font-size:13px;color:var(--text);margin:4px 0;">
+\f1 \uc0\u55357 \u56523 
+\f0  $\{d.descripcion\}</div>` : ''\}\
+                        <div style="font-size:12px;color:var(--text-secondary);">
+\f1 \uc0\u55357 \u56656 
+\f0  $\{d.hora || '--:--'\}</div>\
+                        $\{d.observaciones ? `<div class="delivery-observations">
+\f1 \uc0\u55357 \u56492 
+\f0  $\{d.observaciones\}</div>` : ''\}\
+                        <div class="delivery-actions">\
+                            <button class="btn btn-primary btn-sm" onclick="navigateToDelivery($\{d.id\})">
+\f1 \uc0\u55357 \u56826 \u65039 
+\f0  Navegar</button>\
+                            $\{d.estado === 'pending' ? `<button class="btn btn-success btn-sm" onclick="completeDelivery($\{d.id\})">
+\f1 \uc0\u9989 
+\f0  Completar</button>` : ''\}\
+                        </div>\
+                    </div>\
+                `;\
+            \}).join('');\
+\
+            container.innerHTML = html;\
+        \}\
+\
+        // ==================== MAPS ====================\
+        let mainMap = null;\
+        let map2 = null;\
+\
+        async function initMaps() \{\
+            // Map 1: Main map on Map tab\
+            const mapEl = document.getElementById('map');\
+            mainMap = L.map('map', \{\
+                center: [40.4168, -3.7038],\
+                zoom: 13,\
+                zoomControl: true\
+            \});\
+\
+            L.tileLayer('https://\{s\}.tile.openstreetmap.org/\{z\}/\{x\}/\{y\}.png', \{\
+                attribution: '\'a9 OpenStreetMap'\
+            \}).addTo(mainMap);\
+\
+            // Map 2: Not used, keeping mainMap only\
+            // Remove map2 div if not needed\
+\
+            // Load client markers\
+            await loadClientMarkers(mainMap);\
+\
+            // Try to center on current location\
+            try \{\
+                const gps = await getCurrentGPS();\
+                mainMap.setView([gps.lat, gps.lng], 14);\
+\
+                L.circleMarker([gps.lat, gps.lng], \{\
+                    radius: 8,\
+                    fillColor: '#007AFF',\
+                    color: '#fff',\
+                    weight: 3,\
+                    fillOpacity: 0.9\
+                \}).addTo(mainMap).bindPopup('<b>
+\f1 \uc0\u55357 \u56525 
+\f0  Tu ubicaci\'f3n actual</b>');\
+            \} catch (e) \{\
+                // Use default center\
+            \}\
+        \}\
+\
+        async function loadClientMarkers(map) \{\
+            // Clear existing markers\
+            map.eachLayer(layer => \{\
+                if (layer instanceof L.Marker) \{\
+                    map.removeLayer(layer);\
+                \}\
+            \});\
+\
+            const clients = await getAllClients();\
+\
+            clients.forEach(client => \{\
+                if (client.lat && client.lng) \{\
+                    const icon = L.divIcon(\{\
+                        html: `<div class="custom-marker">$\{client.nombre.charAt(0)\}</div>`,\
+                        iconSize: [36, 36],\
+                        iconAnchor: [18, 18],\
+                        className: ''\
+                    \});\
+\
+                    const marker = L.marker([client.lat, client.lng], \{ icon \})\
+                        .addTo(map)\
+                        .bindPopup(`\
+                            <div class="popup-name">$\{client.nombre\} $\{client.apellidos\}</div>\
+                            <div class="popup-address">
+\f1 \uc0\u55357 \u56525 
+\f0  $\{client.direccion\}$\{client.ciudad ? ', ' + client.ciudad : ''\}</div>\
+                            <div style="margin-bottom:8px;font-size:12px;color:#8E8E93;">
+\f1 \uc0\u55357 \u56542 
+\f0  $\{client.telefono\}</div>\
+                            <button class="popup-btn" onclick="navigateToClient($\{client.id\})">
+\f1 \uc0\u55357 \u56826 \u65039 
+\f0  Navegar</button>\
+                        `);\
+                \}\
+            \});\
+\
+            // Add delivery markers\
+            const deliveries = await getAllDeliveries();\
+            deliveries.forEach(delivery => \{\
+                if (delivery.lat && delivery.lng) \{\
+                    const client = clients.find(c => c.id === delivery.clienteId);\
+                    const color = delivery.estado === 'completed' ? '#34C759' : '#FF9500';\
+\
+                    const icon = L.divIcon(\{\
+                        html: `<div class="custom-marker" style="background:$\{color\}">
+\f1 \uc0\u55357 \u56550 
+\f0 </div>`,\
+                        iconSize: [36, 36],\
+                        iconAnchor: [18, 18],\
+                        className: ''\
+                    \});\
+\
+                    L.marker([delivery.lat, delivery.lng], \{ icon \})\
+                        .addTo(map)\
+                        .bindPopup(`\
+                            <div class="popup-name">
+\f1 \uc0\u55357 \u56550 
+\f0  Entrega</div>\
+                            <div class="popup-address">$\{client ? client.nombre + ' ' + client.apellidos : 'Cliente'\}</div>\
+                            <div class="popup-address">
+\f1 \uc0\u55357 \u56525 
+\f0  $\{delivery.direccion\}</div>\
+                            <div style="margin-bottom:8px;font-size:12px;color:#8E8E93;">
+\f1 \uc0\u55357 \u56517 
+\f0  $\{delivery.fecha\} \'b7 $\{delivery.estado === 'completed' ? '
+\f1 \uc0\u9989 
+\f0  Completada' : ' Pendiente'\}</div>\
+                            <button class="popup-btn" onclick="navigateToDelivery($\{delivery.id\})">
+\f1 \uc0\u55357 \u56826 \u65039 
+\f0  Navegar</button>\
+                        `);\
+                \}\
+            \});\
+\
+            // Add current location marker\
+            if (currentGPS) \{\
+                L.circleMarker([currentGPS.lat, currentGPS.lng], \{\
+                    radius: 10,\
+                    fillColor: '#007AFF',\
+                    color: '#fff',\
+                    weight: 3,\
+                    fillOpacity: 0.9\
+                \}).addTo(map).bindPopup('<b> Tu ubicaci\'f3n actual</b>');\
+            \}\
+        \}\
+\
+        // ==================== DASHBOARD ====================\
+        async function renderDashboard() \{\
+            const clients = await getAllClients();\
+            const deliveries = await getAllDeliveries();\
+\
+            const today = new Date().toISOString().split('T')[0];\
+            const todayDeliveries = deliveries.filter(d => d.fecha === today);\
+            const completed = deliveries.filter(d => d.estado === 'completed');\
+            const pending = deliveries.filter(d => d.estado === 'pending');\
+\
+            document.getElementById('statClients').textContent = clients.length;\
+            document.getElementById('statDeliveries').textContent = todayDeliveries.length;\
+            document.getElementById('statCompleted').textContent = completed.length;\
+            document.getElementById('statPending').textContent = pending.length;\
+\
+            // Recent deliveries\
+            const recent = deliveries.sort((a, b) => \{\
+                const dateA = new Date(a.fecha + 'T' + (a.hora || '00:00:00'));\
+                const dateB = new Date(b.fecha + 'T' + (b.hora || '00:00:00'));\
+                return dateB - dateA;\
+            \}).slice(0, 5);\
+\
+            const container = document.getElementById('recentDeliveries');\
+            if (recent.length === 0) \{\
+                container.innerHTML = `\
+                    <div class="empty-state" style="padding:20px;">\
+                        <div class="empty-icon">
+\f1 \uc0\u55357 \u56550 
+\f0 </div>\
+                        <div class="empty-title">Sin entregas a\'fan</div>\
+                        <div class="empty-text">Registra tu primera entrega</div>\
+                    </div>\
+                `;\
+                return;\
+            \}\
+\
+            container.innerHTML = recent.map(d => \{\
+                const client = clients.find(c => c.id === d.clienteId);\
+                const clientName = client ? `$\{client.nombre\} $\{client.apellidos\}` : 'Desconocido';\
+                return `\
+                    <div class="list-item" onclick="showDeliveryDetail($\{d.id\})">\
+                        <div class="list-avatar $\{d.estado === 'completed' ? 'green' : 'orange'\}">\
+                            $\{d.estado === 'completed' ? '
+\f1 \uc0\u9989 
+\f0 ' : '
+\f1 \uc0\u55357 \u56550 
+\f0 '\}\
+                        </div>\
+                        <div class="list-info">\
+                            <div class="list-name">$\{clientName\}</div>\
+                            <div class="list-detail">
+\f1 \uc0\u55357 \u56525 
+\f0  $\{d.direccion\} \'b7  $\{d.fecha\}</div>\
+                        </div>\
+                        <span class="list-badge" style="background:$\{d.estado === 'completed' ? 'var(--secondary)' : 'var(--warning)'\}">\
+                            $\{d.estado === 'completed' ? 'Completada' : 'Pendiente'\}\
+                        </span>\
+                    </div>\
+                `;\
+            \}).join('');\
+        \}\
+\
+        async function showDeliveryDetail(id) \{\
+            const delivery = await getDelivery(id);\
+            if (!delivery) return;\
+\
+            const clients = await getAllClients();\
+            const client = clients.find(c => c.id === delivery.clienteId);\
+            const clientName = client ? `$\{client.nombre\} $\{client.apellidos\}` : 'Desconocido';\
+\
+            const content = document.getElementById('clientDetailContent');\
+            content.innerHTML = `\
+                <div class="modal-title">Detalle de Entrega</div>\
+\
+                <div class="delivery-item" style="margin-bottom:16px;">\
+                    <div class="delivery-header">\
+                        <div class="delivery-client">$\{clientName\}</div>\
+                        <span class="delivery-status $\{delivery.estado\}">$\{delivery.estado === 'completed' ? '
+\f1 \uc0\u9989 
+\f0  Completada' : '
+\f1 \uc0\u9203 
+\f0  Pendiente'\}</span>\
+                    </div>\
+                    <div class="delivery-address">
+\f1 \uc0\u55357 \u56525 
+\f0  $\{delivery.direccion\}</div>\
+                    $\{delivery.descripcion ? `<div style="font-size:14px;color:var(--text);margin:8px 0;">
+\f1 \uc0\u55357 \u56523 
+\f0  $\{delivery.descripcion\}</div>` : ''\}\
+                    <div style="font-size:13px;color:var(--text-secondary);"> $\{formatDate(delivery.fecha)\} \'b7  $\{delivery.hora || '--:--'\}</div>\
+                    $\{delivery.observaciones ? `<div class="delivery-observations">
+\f1 \uc0\u55357 \u56492 
+\f0  $\{delivery.observaciones\}</div>` : ''\}\
+                    $\{delivery.lat && delivery.lng ? `<div style="font-size:12px;color:var(--text-secondary);margin-top:8px;">
+\f1 \uc0\u55356 \u57104 
+\f0  $\{delivery.lat.toFixed(6)\}, $\{delivery.lng.toFixed(6)\}</div>` : ''\}\
+                </div>\
+\
+                <div class="btn-row">\
+                    <button class="btn btn-primary" onclick="navigateToDelivery($\{delivery.id\})">
+\f1 \uc0\u55357 \u56826 \u65039 
+\f0  Navegar</button>\
+                    $\{delivery.estado === 'pending' ? `<button class="btn btn-success" onclick="completeDelivery($\{delivery.id\}); closeModal('modalClientDetail');">
+\f1 \uc0\u9989 
+\f0  Completar</button>` : ''\}\
+                </div>\
+                <button class="btn btn-danger" onclick="confirmDeleteDelivery($\{delivery.id\}); closeModal('modalClientDetail');" style="margin-top:8px;">
+\f1 \uc0\u55357 \u56785 \u65039 
+\f0  Eliminar entrega</button>\
+            `;\
+\
+            openModal('modalClientDetail');\
+        \}\
+\
+        // ==================== REFRESH ====================\
+        async function refreshAll() \{\
+            await renderDashboard();\
+            await renderClients();\
+            await renderDeliveries();\
+            renderCalendar();\
+            if (mainMap) \{\
+                await loadClientMarkers(mainMap);\
+            \}\
+        \}\
+\
+        function refreshData() \{\
+            showToast('Actualizando datos...', 'success');\
+            refreshAll();\
+        \}\
+\
+        // ==================== INIT ====================\
+        async function init() \{\
+            try \{\
+                await initDB();\
+                startGPSWatch();\
+                await initMaps();\
+                await refreshAll();\
+            \} catch (err) \{\
+                console.error('Init error:', err);\
+                showToast('Error al inicializar: ' + err.message, 'error');\
+            \}\
+        \}\
+\
+        // Close modals on overlay click\
+        document.querySelectorAll('.modal-overlay').forEach(overlay => \{\
+            overlay.addEventListener('click', (e) => \{\
+                if (e.target === overlay) \{\
+                    overlay.classList.remove('active');\
+                    // Reset form if it was for adding client\
+                    if (overlay.id === 'modalNewClient') \{\
+                        document.getElementById('formNewClient').reset();\
+                        document.getElementById('formNewClient').onsubmit = saveClient;\
+                        document.querySelector('#modalNewClient .modal-title').textContent = 'Nuevo Cliente';\
+                        document.getElementById('clientLat').value = '';\
+                        document.getElementById('clientLng').value = '';\
+                        document.getElementById('clientGPSCoords').classList.remove('visible');\
+                    \}\
+                    if (overlay.id === 'modalNewDelivery') \{\
+                        document.getElementById('formNewDelivery').reset();\
+                        document.getElementById('deliveryLat').value = '';\
+                        document.getElementById('deliveryLng').value = '';\
+                        document.getElementById('deliveryGPSCoords').classList.remove('visible');\
+                    \}\
+                \}\
+            \});\
+        \});\
+\
+        // Prevent modal content clicks from closing\
+        document.querySelectorAll('.modal-content').forEach(content => \{\
+            content.addEventListener('click', (e) => e.stopPropagation());\
+        \});\
+\
+        init();\
+    </script>\
+</body>\
+</html>\
+\
+}
